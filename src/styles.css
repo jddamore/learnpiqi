@@ -1,0 +1,22 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f4f6f8; color: #1d2733; }
+.app { max-width: 1300px; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+h2 { margin-top: 1.5rem; border-bottom: 2px solid #d5dbe1; padding-bottom: .25rem; }
+textarea { width: 100%; box-sizing: border-box; height: 420px; font-family: Consolas, monospace; font-size: 13px; padding: .5rem; }
+button { background: #1769aa; color: #fff; border: 0; padding: .6rem 1.2rem; border-radius: 4px; font-size: 1rem; cursor: pointer; margin: .5rem .5rem 0 0; }
+button.secondary { background: #6b7785; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.error { color: #b00020; } .ok { color: #1b7f3b; }
+pre { margin: 0; overflow: auto; font-family: Consolas, monospace; font-size: 13px; }
+.json, .code { background: #fff; border: 1px solid #d5dbe1; border-radius: 4px; padding: .75rem; max-height: 480px; }
+.code { background: #1e2530; color: #d6deeb; max-height: 300px; }
+.json .key { color: #1769aa; } .json .str { color: #1b7f3b; } .json .num { color: #b45f06; }
+.json .bool { color: #8e24aa; } .json .null { color: #888; }
+.sams { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 1rem; }
+.sam { border-left: 5px solid #9aa5b1; background: #fff; padding: .5rem .75rem; border-radius: 4px; }
+.sam.pass { border-color: #1b7f3b; } .sam.fail { border-color: #b00020; }
+.sam h3 { margin: .2rem 0 .5rem; font-size: 1rem; } .sam small { color: #6b7785; font-weight: normal; }
+.badge { float: right; font-size: .75rem; padding: 2px 8px; border-radius: 10px; background: #e6e9ed; }
+.pass .badge { background: #c8ecd3; } .fail .badge { background: #f6c9cf; }
+.score { font-size: 2rem; font-weight: bold; margin-bottom: .5rem; }
