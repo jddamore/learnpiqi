@@ -14,7 +14,7 @@ export default function App() {
   const [parsed, setParsed] = useState(sampleObservation);
   const [parseError, setParseError] = useState(null);
   const [output, setOutput] = useState(null);
-
+  const [showSteps, setShowSteps] = useState(true);
   const onEdit = (value) => {
     setText(value);
     try {
@@ -27,12 +27,14 @@ export default function App() {
 
   const run = () => {
     if (parseError) return;
+    setShowSteps(false);
     setOutput(runAssessment(payload, rubric, sams));
   };
 
   const payload = parseError ? null : observationToPiqi(parsed);
 
   const runExample = (example) => {
+    setShowSteps(false);
     setText(pretty(example));
     setParsed(example);
     setParseError(null);
@@ -43,31 +45,36 @@ export default function App() {
 
   return (
     <div className="app">
-      <header>
-        <h1>Learn PIQI (Patient Information Quality Improvement)</h1>
-        <p>This is a website that runs a simplified PIQI analysis on a glucose result. It's an illustrative example of the steps of PIQI: 
-          <ol>
-            <li>
-              FHIR (or other) data is transformed into a temporary PIQI payload.
-            </li>
-            <li>
-              The PIQI payload is assessed against a rubric which calls individual Simple Assessment Modules (SAMs).
-              <ul>
-                <li>There are 10 rules in the rubric with equal weight (so each missing rule deducts 10%)</li>
-                <li>The 10 rules reference 6 SAMs (written in JavaScript) shown at the bottom of the page</li>
-              </ul>
-            </li>
-            <li>
-              Each SAM is classified by the Healthcare Data Quality Taxonomy (HDQT) and passes or fails. Stratification by HDQT dimension helps identify specific areas of data quality concern.
-            </li>
-            <li>
-              The results include a score (shown with FHIR MeasureReport) and a detailed error log (shown with FHIR OperationOutcome).
-            </li>
-          </ol>
+      <header className="hero">
+        <h1>Learn PIQI</h1>
+        <div className="subtitle">Patient Information Quality Improvement</div>
+        <p className="lead">
+          This site runs a simplified PIQI analysis on a glucose result (from FHIR). It illustrates the steps of PIQI:
+          <button className="toggle" onClick={() => setShowSteps(!showSteps)} aria-expanded={showSteps}>
+            {showSteps ? '▲ Hide steps' : '▼ Show steps'}
+          </button>
         </p>
-        <p>
-          While you can change the FHIR input, this is just an illustrative engine and only works for Glucose FHIR Observations. Click and edit to learn PIQI! 
-        </p>
+        {showSteps && <><ol className="steps">
+          <li>
+            <strong>Transform.</strong> FHIR (or other) data is transformed into a temporary PIQI payload.
+          </li>
+          <li>
+            <strong>Assess.</strong> The PIQI payload is assessed against a rubric, which calls individual Simple Assessment Modules (SAMs).
+            <ul>
+              <li>There are 10 rules in the rubric with equal weight (so each missing rule deducts 10%).</li>
+              <li>The 10 rules reference 6 SAMs (written in JavaScript) shown at the bottom of the page.</li>
+            </ul>
+          </li>
+          <li>
+            <strong>Classify.</strong> Each SAM is classified by the Healthcare Data Quality Taxonomy (HDQT) and passes or fails. Stratifying by HDQT dimension helps identify specific areas of data quality concern.
+          </li>
+          <li>
+            <strong>Report.</strong> The results include a score (shown with FHIR MeasureReport) and a detailed error log (shown with FHIR OperationOutcome).
+          </li>
+        </ol>
+        <p className="note">
+          You can change the FHIR input, but this is just an illustrative engine and only works for glucose FHIR Observations. Click and edit to learn PIQI!
+        </p></>}
       </header>
 
       <div className="grid">
@@ -75,11 +82,11 @@ export default function App() {
           <h2><span className="io-input">INPUT:</span> Source data (Editable FHIR Glucose Observation)</h2>
           <textarea value={text} onChange={(e) => onEdit(e.target.value)} spellCheck={false} />
           {parseError ? <div className="error">Invalid JSON: {parseError}</div> : <div className="ok">Valid JSON</div>}
-          <button className="secondary" onClick={() => { onEdit(pretty(sampleObservation)); setOutput(null); }}>Reset (Clear Results, Reload Passing Sample)</button>
+          <button className="secondary" onClick={() => { setShowSteps(false); onEdit(pretty(sampleObservation)); setOutput(null); }}>Reset (Clear results and reload 100% example)</button>
           <button onClick={run} disabled={!!parseError}>▶ Run assessment</button>
           <div>
-            <button className="danger" onClick={() => runExample(noLoincObservation)}>✖ Run example: local code, no LOINC</button>
-            <button className="danger" onClick={() => runExample(noDateOrRangeObservation)}>✖ Run example: no date or reference range</button>
+            <button className="danger" onClick={() => runExample(noLoincObservation)}>✖ Run Example: Local code (Missing LOINC)</button>
+            <button className="danger" onClick={() => runExample(noDateOrRangeObservation)}>✖ Run Example: Missing date and reference range</button>
           </div>
         </section>
 
@@ -87,7 +94,7 @@ export default function App() {
           <h2><span className="io-input">OUTPUT:</span> PIQI Scoring and Log</h2>
           {output ? (
             <>
-              <div className="score">Score: {(score * 100).toFixed(0)}%</div>
+              <div className={`score ${score >= 1 ? 'perfect' : 'imperfect'}`}>Score: {(score * 100).toFixed(0)}%</div>
               <h3>MeasureReport (score)</h3>
               <JsonView value={output.measureReport} />
               <h3>OperationOutcome (detailed error log)</h3>
@@ -113,7 +120,7 @@ export default function App() {
         </section>
       </div>
 
-      <h2>6. SAMs (JavaScript)</h2>
+      <h2>4. SAMs (JavaScript)</h2>
       <div className="sams">
         {sams.map((s) => {
           const rs = output?.results.filter((x) => x.sam?.mnemonic === s.mnemonic) ?? [];

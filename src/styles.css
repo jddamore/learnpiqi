@@ -1,5 +1,16 @@
 body { font-family: system-ui, sans-serif; margin: 0; background: #f4f6f8; color: #1d2733; }
 .app { max-width: 1300px; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
+.hero { background: linear-gradient(135deg, #0f3d62, #1769aa); color: #fff; border-radius: 10px; padding: 1.5rem 2rem; margin-bottom: 1rem; }
+.hero h1 { margin: 0; font-size: 2.2rem; }
+.hero .subtitle { font-size: 1.1rem; opacity: .85; margin-bottom: 1rem; }
+.hero .lead { font-size: 1.05rem; margin: 0 0 .75rem; }
+.hero .steps { list-style: none; counter-reset: step; padding: 0; margin: 0 0 1rem; display: grid; gap: .6rem; }
+.hero .steps > li { counter-increment: step; position: relative; background: rgba(255,255,255,.12); border-radius: 8px; padding: .6rem .9rem .6rem 3.2rem; line-height: 1.4; }
+.hero .steps > li::before { content: counter(step); position: absolute; left: .8rem; top: .55rem; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: #fff; color: #0f3d62; font-weight: 700; text-align: center; line-height: 1.7rem; }
+.hero .toggle { background: rgba(255,255,255,.2); margin: 0 0 0 .75rem; padding: .25rem .7rem; font-size: .85rem; }
+.hero .toggle:hover { background: rgba(255,255,255,.35); }
+.hero ul { margin: .35rem 0 0; padding-left: 1.2rem; opacity: .92; }
+.hero .note { margin: 0; padding-top: .75rem; border-top: 1px solid rgba(255,255,255,.3); font-style: italic; }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 h2 { margin-top: 1.5rem; border-bottom: 2px solid #d5dbe1; padding-bottom: .25rem; }
@@ -28,3 +39,5 @@ pre { margin: 0; overflow: auto; font-family: Consolas, monospace; font-size: 13
 .tag.hdqt { background: #d6e8f7; color: #0d4a7a; font-weight: 600; }
 .desc { font-size: .85rem; color: #4a5561; margin: 0 0 .5rem; }
 .score { font-size: 2rem; font-weight: bold; margin-bottom: .5rem; }
+.score.perfect { color: #1b7f3b; }
+.score.imperfect { color: #b00020; }
