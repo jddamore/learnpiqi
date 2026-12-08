@@ -6,18 +6,18 @@ export function runAssessment(payload, rubric, sams) {
   const item = payload?.[LAB_CLASS]?.[0] ?? {};
 
   const results = rubric.criteria.map((criterion) => {
-    const sam = sams.find((s) => s.id === criterion.sam);
+    const sam = sams.find((s) => s.mnemonic === criterion.samMnemonic);
     const field = fieldForMnemonic(criterion.mnemonic);
     const location = field ? `${LAB_CLASS}.${field}` : criterion.mnemonic;
     let outcome;
     try {
       outcome = sam
         ? sam.run(field ? item[field] : undefined, criterion.params ?? {})
-        : { pass: false, message: `SAM ${criterion.sam} not found.` };
+        : { pass: false, message: `SAM ${criterion.samMnemonic} not found.` };
     } catch (e) {
       outcome = { pass: false, message: `SAM threw an error: ${e.message}` };
     }
-    return { criterion, sam, location, ...outcome };
+    return { criterion, sam, location, hdqt: sam?.hdqtDimensionMnemonic ?? 'Unclassified', ...outcome };
   });
 
   const total = results.reduce((n, r) => n + r.criterion.weight, 0);
@@ -50,12 +50,16 @@ function buildMeasureReport(results, rubric, earned, total, score) {
         ],
         stratifier: [
           {
-            code: [{ text: `Rubric criteria (model ${model.identifier[0].value})` }],
+            code: [{ text: `Rubric criteria (model ${model.mnemonic})` }],
             stratum: results.map((r) => ({
               value: { text: r.criterion.id },
               displayName: r.criterion.label,
               measureScore: { value: r.pass ? r.criterion.weight : 0, unit: `of ${r.criterion.weight}` }
             }))
+          },
+          {
+            code: [{ text: 'Healthcare Data Quality Taxonomy (HDQT) dimension' }],
+            stratum: byDimension(results)
           }
         ]
       }
@@ -63,15 +67,37 @@ function buildMeasureReport(results, rubric, earned, total, score) {
   };
 }
 
+// Weighted pass rate per HDQT dimension
+function byDimension(results) {
+  const dims = {};
+  for (const r of results) {
+    const d = (dims[r.hdqt] ??= { earned: 0, total: 0 });
+    d.total += r.criterion.weight;
+    if (r.pass) d.earned += r.criterion.weight;
+  }
+  return Object.entries(dims).map(([dimension, d]) => ({
+    value: { text: dimension },
+    measureScore: { value: Number((d.earned / d.total).toFixed(4)), unit: `${d.earned} of ${d.total}` }
+  }));
+}
+
 function buildOperationOutcome(results) {
-  return {
-    resourceType: 'OperationOutcome',
-    issue: results.map((r) => ({
-      severity: r.pass ? 'information' : 'error',
-      code: r.pass ? 'informational' : 'invalid',
-      details: { text: r.message },
-      diagnostics: `${r.criterion.label} (${r.criterion.mnemonic}, SAM: ${r.criterion.sam})`,
+  const issue = results
+    .filter((r) => !r.pass)
+    .map((r) => ({
+      severity: 'error',
+      code: 'invalid',
+      details: {
+        coding: [{ system: 'urn:piqi:hdqt', code: r.hdqt }],
+        text: r.message
+      },
+      diagnostics: `${r.criterion.label} (${r.criterion.mnemonic}, SAM: ${r.criterion.samMnemonic}, HDQT: ${r.hdqt})`,
       expression: [r.location]
-    }))
-  };
+    }));
+
+  // OperationOutcome.issue is 1..*, so report success explicitly when there are no errors
+  if (!issue.length) {
+    issue.push({ severity: 'information', code: 'informational', details: { text: 'All checks passed.' } });
+  }
+  return { resourceType: 'OperationOutcome', issue };
 }

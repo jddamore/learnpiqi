@@ -1,11 +1,14 @@
 body { font-family: system-ui, sans-serif; margin: 0; background: #f4f6f8; color: #1d2733; }
 .app { max-width: 1300px; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
-@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 h2 { margin-top: 1.5rem; border-bottom: 2px solid #d5dbe1; padding-bottom: .25rem; }
+.io-input { color: #1769aa; }
+.io-output { color: #1b7f3b; }
 textarea { width: 100%; box-sizing: border-box; height: 420px; font-family: Consolas, monospace; font-size: 13px; padding: .5rem; }
 button { background: #1769aa; color: #fff; border: 0; padding: .6rem 1.2rem; border-radius: 4px; font-size: 1rem; cursor: pointer; margin: .5rem .5rem 0 0; }
 button.secondary { background: #6b7785; }
+button.danger { background: #b00020; }
 button:disabled { opacity: .5; cursor: not-allowed; }
 .error { color: #b00020; } .ok { color: #1b7f3b; }
 pre { margin: 0; overflow: auto; font-family: Consolas, monospace; font-size: 13px; }
@@ -19,4 +22,9 @@ pre { margin: 0; overflow: auto; font-family: Consolas, monospace; font-size: 13
 .sam h3 { margin: .2rem 0 .5rem; font-size: 1rem; } .sam small { color: #6b7785; font-weight: normal; }
 .badge { float: right; font-size: .75rem; padding: 2px 8px; border-radius: 10px; background: #e6e9ed; }
 .pass .badge { background: #c8ecd3; } .fail .badge { background: #f6c9cf; }
+.placeholder { color: #6b7785; font-style: italic; padding: 1rem 0; }
+.tags { margin-bottom: .4rem; }
+.tag { display: inline-block; font-size: .72rem; padding: 1px 8px; margin: 0 .3rem .3rem 0; border-radius: 10px; background: #e6e9ed; }
+.tag.hdqt { background: #d6e8f7; color: #0d4a7a; font-weight: 600; }
+.desc { font-size: .85rem; color: #4a5561; margin: 0 0 .5rem; }
 .score { font-size: 2rem; font-weight: bold; margin-bottom: .5rem; }

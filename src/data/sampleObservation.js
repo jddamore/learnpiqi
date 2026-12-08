@@ -37,3 +37,27 @@ export const sampleObservation = {
     }
   ]
 };
+
+// Failing example 1: a local code with no LOINC coding.
+export const noLoincObservation = {
+  ...sampleObservation,
+  id: 'example-local-code',
+  code: {
+    coding: [
+      {
+        system: 'http://example.org/lab/local-codes',
+        code: 'GLU-01',
+        display: 'Glucose (local lab code)'
+      }
+    ]
+  }
+};
+
+// Failing example 2: no effective date and no reference range.
+const { effectiveDateTime, referenceRange, ...rest } = sampleObservation;
+export const noDateOrRangeObservation = {
+  ...rest,
+  id: 'example-no-date-or-range'
+};
+
+

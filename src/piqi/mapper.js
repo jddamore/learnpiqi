@@ -1,5 +1,5 @@
 // Maps a FHIR Observation into a PIQI payload shaped by the Lab Results data class of the model.
-// Field names come from the model (see model.js); FHIR paths follow the model's 'fhir' mappings.
+// Field names come from the model (see model.js).
 
 const SYSTEM_MNEMONICS = {
   'http://loinc.org': 'LOINC',
@@ -30,10 +30,7 @@ export function observationToPiqi(obs) {
     test: concept(obs?.code),
     resultValue: q ? { number: str(q.value) } : obs?.valueString ? { text: obs.valueString } : undefined,
     resultUnit: q?.code ? { codings: [{ code: q.code, system: toSystem(q.system) }] } : undefined,
-    resultStatus: obs?.status ? { codings: [{ code: obs.status, system: 'FHIR_OBS_STATUS' }] } : undefined,
     performedDateTime: obs?.effectiveDateTime,
-    issuedDateTime: obs?.issued,
-    labCategory: obs?.category?.[0] ? concept(obs.category[0]) : undefined,
     referenceRange: range
       ? clean({ text: range.text, lowValue: str(range.low?.value), highValue: str(range.high?.value) })
       : undefined
